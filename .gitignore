@@ -1,0 +1,27 @@
+# conda / python
+__pycache__/
+*.pyc
+.env
+*.log
+
+# data (数据千万别传)
+data/
+datasets/
+VISDA-C/
+OfficeHome/
+Office31/
+DomainNet/
+VisDA-C/
+
+# outputs
+output/
+outputs/
+checkpoints/
+wandb/
+runs/
+
+# system
+.DS_Store
+Thumbs.db
+*.pth
+*.pth.tar
