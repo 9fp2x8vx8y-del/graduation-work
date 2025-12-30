@@ -45,7 +45,12 @@ class ImageList(Dataset):
         item_list = []
         for item in lines:
             img_file, label = item.split()
+            # Normalize path separators for cross-platform compatibility
+            # Replace forward slashes with system path separator
+            img_file = img_file.replace('/', os.sep)
             img_path = os.path.join(self.image_root, img_file)
+            # Normalize the final path to handle any mixed separators
+            img_path = os.path.normpath(img_path)
             label = int(label)
             item_list.append((img_path, label, img_file))
 

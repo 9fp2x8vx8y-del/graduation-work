@@ -7,7 +7,7 @@ import torch.nn.functional as F
 from PIL import ImageFilter
 import random
 
-from utils import concat_all_gather
+from utils_csfda import concat_all_gather
 
 
 class CSFDA_Model(nn.Module):

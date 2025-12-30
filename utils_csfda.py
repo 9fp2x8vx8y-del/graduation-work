@@ -11,8 +11,19 @@ import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel
 from torchvision import transforms
 from autoaugment import CIFAR10Policy, ImageNetPolicy
+from PIL import ImageFilter
+import random
 
-from moco.loader import GaussianBlur
+class GaussianBlur(object):
+    """Gaussian blur augmentation in SimCLR https://arxiv.org/abs/2002.05709"""
+
+    def __init__(self, sigma=[0.1, 2.0]):
+        self.sigma = sigma
+
+    def __call__(self, x):
+        sigma = random.uniform(self.sigma[0], self.sigma[1])
+        x = x.filter(ImageFilter.GaussianBlur(radius=sigma))
+        return x
 
 LOG_FORMAT = "[%(levelname)s] %(asctime)s %(filename)s:%(lineno)s %(message)s"
 LOG_DATEFMT = "%Y-%m-%d %H:%M:%S"

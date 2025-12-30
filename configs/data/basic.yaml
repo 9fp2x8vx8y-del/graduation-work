@@ -10,5 +10,5 @@ target_domains:
 pl_list: null               ## Cached initial pseudo labels to save time
 aug_type: "moco-v2"         ## Used in TTA contrastive learning
 
-batch_size: 128             ## Batch size should be expressed as ""2^n"". Other wise it freezes. For DomainNet, USe large batch size. 
-workers: 8
+batch_size: 32              ## Batch size should be expressed as ""2^n"". Reduced for 4GB GPU memory. 
+workers: 0

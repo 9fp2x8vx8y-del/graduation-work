@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from utils import concat_all_gather
+from utils_csfda import concat_all_gather
 
 
 class AdaMoCo(nn.Module):

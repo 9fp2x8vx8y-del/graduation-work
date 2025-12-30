@@ -4,6 +4,10 @@ import logging
 import os
 import random
 
+# Set cuDNN environment variables to allow algorithm selection
+os.environ['CUDNN_BENCHMARK'] = '1'
+os.environ['CUDNN_WORKSPACE_LIMIT'] = '4096'  # Allow 4GB workspace memory
+
 import hydra
 from hydra.core.hydra_config import HydraConfig
 from omegaconf import OmegaConf
@@ -18,7 +22,7 @@ import wandb
 
 from source import train_source_domain
 from target_csfda import train_target_domain as train_target_csfda
-from utils import configure_logger, NUM_CLASSES, use_wandb
+from utils_csfda import configure_logger, NUM_CLASSES, use_wandb
 
 
 @hydra.main(version_base=None, config_path="configs", config_name="root")
@@ -54,8 +58,11 @@ def main_worker(gpu, ngpus_per_node, args):
 
         # if hasattr(torch, "set_deterministic"):
         #     torch.set_deterministic(True)
-        torch.backends.cudnn.benchmark = False
-        torch.backends.cudnn.deterministic = True
+        # Enable cuDNN benchmark to allow algorithm selection
+        torch.backends.cudnn.benchmark = True
+        torch.backends.cudnn.deterministic = False
+        # Allow cuDNN to use workspace memory for algorithm selection
+        torch.backends.cudnn.enabled = True
 
     # Set process specific info
     args.gpu = gpu

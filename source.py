@@ -15,7 +15,7 @@ import wandb
 
 from classifier import Classifier
 from image_list import ImageList
-from utils import (
+from utils_csfda import (
     adjust_learning_rate,
     concat_all_gather,
     get_augmentation,
@@ -86,11 +86,15 @@ def train_source_domain(args):
         label_file = os.path.join(
             args.data.image_root, f"{args.data.src_domain}_list.txt"
         )
+        # For VisDA-C, image_root should include the domain directory (train/validation)
+        image_root = args.data.image_root
+        if args.data.dataset == "VISDA-C" and args.data.src_domain in ["train", "validation"]:
+            image_root = os.path.join(args.data.image_root, args.data.src_domain)
         train_dataset = ImageList(
-            args.data.image_root, label_file, transform=train_transform
+            image_root, label_file, transform=train_transform
         )
         val_dataset = ImageList(
-            args.data.image_root, label_file, transform=val_transform
+            image_root, label_file, transform=val_transform
         )
         assert len(train_dataset) == len(val_dataset)
 
@@ -183,8 +187,13 @@ def train_epoch(train_loader, model, optimizer, epoch, args):
 
     end = time.time()
     for i, data in enumerate(train_loader):
-        images = data[0].cuda(args.gpu, non_blocking=True)
-        labels = data[1].cuda(args.gpu, non_blocking=True)
+        # ImageList returns (img_path, img, label, idx), extract img and label
+        if len(data) == 4:  # ImageList format: (img_path, img, label, idx)
+            images = data[1].cuda(args.gpu, non_blocking=True)
+            labels = data[2].cuda(args.gpu, non_blocking=True)
+        else:  # Standard format: (images, labels)
+            images = data[0].cuda(args.gpu, non_blocking=True)
+            labels = data[1].cuda(args.gpu, non_blocking=True)
 
         # per-step scheduler
         step = i + epoch * len(train_loader)
@@ -229,8 +238,13 @@ def evaluate(val_loader, model, domain, args, wandb_commit=True):
     with torch.no_grad():
         iterator = tqdm(val_loader) if is_master(args) else val_loader
         for data in iterator:
-            images = data[0].cuda(args.gpu, non_blocking=True)
-            labels = data[1]
+            # ImageList returns (img_path, img, label, idx), extract img and label
+            if len(data) == 4:  # ImageList format: (img_path, img, label, idx)
+                images = data[1].cuda(args.gpu, non_blocking=True)
+                labels = data[2]
+            else:  # Standard format: (images, labels)
+                images = data[0].cuda(args.gpu, non_blocking=True)
+                labels = data[1]
 
             logits = model(images)
             preds = logits.argmax(dim=1).cpu()

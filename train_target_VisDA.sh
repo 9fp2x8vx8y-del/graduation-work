@@ -7,7 +7,7 @@ for SEED in 2021 2022
 do
     python main_csfda.py \
     seed=${SEED} port=${PORT} memo=${MEMO} project="VISDA-C" \
-    data.data_root="${PWD}/data/" data.workers=16 \
+    data.data_root="data" data.workers=16 \
     data.dataset="VISDA-C" data.source_domains="[train]" data.target_domains="[validation]" \
     model_src.arch="resnet101" \
     model_tta.src_log_dir=${SRC_MODEL_DIR} \
